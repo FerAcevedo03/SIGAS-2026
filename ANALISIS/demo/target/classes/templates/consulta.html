@@ -1,93 +1,223 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIGAS - Consulta</title>
+    <title>SIGAS - Consulta de Solicitud</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+<body class="consulta-page">
 
-<body class="bg-light">
-
-    <!-- Barra de navegación corporativa SEDALIB -->
-    <nav class="navbar navbar-dark" style="background-color: #1a365d;">
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-dark shadow-sm" style="background-color: #1a365d;">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="#">SEDALIB <span
-                    class="fw-normal fs-6 ms-2 text-light opacity-75">SIGAS | Atención y seguimiento</span></a>
-            <a th:href="@{/registro}" class="btn btn-outline-light">Nuevo Registro</a>
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" th:href="@{/registro}">
+                <i class="bi bi-droplet-fill text-info"></i>
+                <span>SEDALIB</span>
+                <span class="fw-normal fs-6 ms-1 text-light opacity-75 d-none d-sm-inline">SIGAS | Atención y seguimiento</span>
+            </a>
+            <div class="d-flex gap-2">
+                <a th:href="@{/registro}" class="btn btn-sm btn-outline-light">Nuevo Registro</a>
+                <a th:href="@{/login}" class="btn btn-sm text-white" style="background-color: #0d9488;">Acceso Personal</a>
+            </div>
         </div>
     </nav>
 
-    <!-- Contenedor principal -->
-    <div class="container mt-5 mb-5">
+    <main class="container py-5" id="contenidoPrincipal">
         <div class="row justify-content-center">
-            <div class="col-md-8">
-                <h2 class="fw-bold" style="color: #1a365d;">Consulta el estado de tu solicitud</h2>
+            <div class="col-lg-9">
 
-                <!-- Buscador -->
-                <form th:action="@{/consulta}" method="POST" class="d-flex mt-4 gap-2">
-                    <input type="text" name="codigo" class="form-control form-control-lg"
-                        placeholder="Ej.: SG-2026-A1B2" th:value="${codigoBuscado}" required>
-                    <button type="submit" class="btn btn-lg shadow-sm"
-                        style="background-color: #0d9488; color: white;">Consultar</button>
-                </form>
+                <!-- Tarjeta Principal de Búsqueda (Hero) -->
+                <div class="consulta-hero rounded-4 p-4 p-md-5 text-white shadow-lg mb-4">
+                    <div class="text-center mb-4">
+                        <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: rgba(13, 148, 136, 0.28); color: #5eead4; border: 1px solid rgba(94, 234, 212, 0.35);">
+                            <i class="bi bi-search me-1"></i> Seguimiento en Línea
+                        </span>
+                        <h2 class="fw-bold mb-2">Consulta el estado de tu solicitud</h2>
+                        <p class="text-light opacity-75 mb-0 small">
+                            Ingresa el código único generado al registrar tu caso para revisar el área asignada y el historial de atención.
+                        </p>
+                    </div>
 
-                <!-- Mensaje de Error (Se muestra si no existe el código) -->
-                <div th:if="${error}" class="alert alert-danger mt-4 shadow-sm" role="alert" th:text="${error}"></div>
-
-                <!-- Tarjeta de Resultados Detallada -->
-                <div th:if="${solicitudEncontrada}" class="card mt-4 border-0 shadow-sm card-form">
-                    <div class="card-body p-5">
-
-                        <!-- Encabezado de la Tarjeta -->
-                        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
-                            <h4 class="fw-bold mb-0" style="color: #1a365d;">Solicitud <span
-                                    th:text="${solicitudEncontrada.codigoSeguimiento}"></span></h4>
-                            <span class="badge rounded-pill px-3 py-2 fs-6 shadow-sm"
-                                style="background-color: #d1fae5; color: #065f46;"
-                                th:text="${solicitudEncontrada.estado}"></span>
+                    <form th:action="@{/consulta}" method="POST" class="consulta-search-box bg-white p-2 rounded-3 shadow-sm">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white border-0 text-muted">
+                                <i class="bi bi-ticket-perforated-fill" style="color: #0d9488;"></i>
+                            </span>
+                            <input type="text" name="codigo" class="form-control border-0 shadow-none"
+                                   placeholder="Ej.: SG-2026-B68F" th:value="${codigoBuscado}"
+                                   aria-label="Código de seguimiento" required>
+                            <button type="submit" class="btn px-4 fw-semibold text-white rounded-2" style="background-color: #0d9488;">
+                                <i class="bi bi-search me-1"></i> Consultar
+                            </button>
                         </div>
+                    </form>
+                </div>
 
-                        <!-- Sección de Detalles del Solicitante -->
-                        <h5 class="fw-bold text-dark mb-3" style="font-size: 1.1rem;">Datos del Solicitante</h5>
-                        <div class="row mb-4">
-                            <div class="col-md-6 mb-3">
-                                <small class="text-muted d-block fw-bold text-uppercase"
-                                    style="font-size: 0.75rem;">Nombre Completo</small>
-                                <span class="fs-6 text-dark" th:text="${solicitudEncontrada.nombreSolicitante}"></span>
+                <!-- Mensaje de Error -->
+                <div th:if="${error}" class="alert alert-danger d-flex align-items-center gap-2 rounded-3 shadow-sm p-3 mb-4" role="alert">
+                    <i class="bi bi-exclamation-circle-fill fs-5"></i>
+                    <div>
+                        <strong class="d-block">No encontramos tu solicitud</strong>
+                        <span class="small" th:text="${error}"></span>
+                    </div>
+                </div>
+
+                <!-- Guía visual (solo se muestra antes de realizar una búsqueda) -->
+                <div th:if="${solicitudEncontrada == null and error == null}" class="row g-3 mt-1">
+                    <div class="col-md-4">
+                        <div class="bg-white rounded-4 p-4 h-100 border card-form text-center">
+                            <div class="consulta-step-icon mx-auto mb-3">
+                                <i class="bi bi-upc-scan"></i>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <small class="text-muted d-block fw-bold text-uppercase"
-                                    style="font-size: 0.75rem;">Correo Electrónico</small>
-                                <span class="fs-6 text-dark" th:text="${solicitudEncontrada.correo}"></span>
+                            <h6 class="fw-bold mb-2" style="color: #1a365d;">1. Ingresa tu código</h6>
+                            <p class="text-muted small mb-0">Usa el código con formato <strong>SG-2026-XXXX</strong> que recibiste al enviar tu solicitud.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="bg-white rounded-4 p-4 h-100 border card-form text-center">
+                            <div class="consulta-step-icon mx-auto mb-3">
+                                <i class="bi bi-diagram-3-fill"></i>
+                            </div>
+                            <h6 class="fw-bold mb-2" style="color: #1a365d;">2. Revisa la derivación</h6>
+                            <p class="text-muted small mb-0">Verifica el estado actual de tu caso y el área técnica responsable de atenderlo.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="bg-white rounded-4 p-4 h-100 border card-form text-center">
+                            <div class="consulta-step-icon mx-auto mb-3">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                            <h6 class="fw-bold mb-2" style="color: #1a365d;">3. Sigue el historial</h6>
+                            <p class="text-muted small mb-0">Consulta cada actualización registrada por los agentes con fecha, hora y observación.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Resultado Detallado -->
+                <div th:if="${solicitudEncontrada}" class="card border-0 rounded-4 shadow-sm card-form overflow-hidden">
+                    
+                    <!-- Cabecera del Ticket -->
+                    <div class="p-4 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="consulta-ticket-badge">
+                                <i class="bi bi-file-earmark-text-fill"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Código de Seguimiento</small>
+                                <h4 class="fw-bold mb-0" style="color: #1a365d;" th:text="${solicitudEncontrada.codigoSeguimiento}"></h4>
+                            </div>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2 fs-6" style="background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0;"
+                              th:text="${solicitudEncontrada.estado}"></span>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5 bg-white">
+
+                        <!-- Barra visual de progreso del estado -->
+                        <div class="consulta-stepper mb-5"
+                             th:with="est=${solicitudEncontrada.estado},
+                                      paso=${est == 'CERRADA' or est == 'ATENDIDA' ? 4 : (est == 'EN PROCESO' ? 3 : (est == 'ASIGNADA' ? 2 : 1))}">
+                            <div class="stepper-item" th:classappend="${paso >= 1} ? ' active'">
+                                <div class="step-circle"><i class="bi bi-check-lg"></i></div>
+                                <div class="step-label">Registrada</div>
+                            </div>
+                            <div class="stepper-item" th:classappend="${paso >= 2} ? ' active'">
+                                <div class="step-circle"><i class="bi bi-person-check"></i></div>
+                                <div class="step-label">Asignada</div>
+                            </div>
+                            <div class="stepper-item" th:classappend="${paso >= 3} ? ' active'">
+                                <div class="step-circle"><i class="bi bi-gear-fill"></i></div>
+                                <div class="step-label">En Proceso</div>
+                            </div>
+                            <div class="stepper-item" th:classappend="${paso >= 4} ? ' active'">
+                                <div class="step-circle"><i class="bi bi-patch-check-fill"></i></div>
+                                <div class="step-label">Atendida</div>
                             </div>
                         </div>
 
-                        <!-- Sección del Motivo -->
-                        <h5 class="fw-bold text-dark mb-2" style="font-size: 1.1rem;">Motivo de la Solicitud</h5>
-                        <div class="p-3 bg-light rounded border border-light mb-4 text-dark shadow-sm"
-                            style="font-size: 0.95rem;" th:text="${solicitudEncontrada.descripcion}">
-                            <!-- Thymeleaf inyectará aquí el texto descriptivo de la base de datos -->
-                        </div>
-
-                        <!-- Sección de Historial -->
-                        <h5 class="fw-bold text-dark mb-3 mt-4 pt-3 border-top" style="font-size: 1.1rem;">Historial de
-                            Atención</h5>
-
-                        <div class="d-flex align-items-start mt-3">
-                            <div class="bg-light rounded p-2 me-3 border text-center" style="min-width: 90px;">
-                                <div class="fw-bold" style="color: #0d9488; font-size: 0.85rem;"
-                                    th:text="${#temporals.format(solicitudEncontrada.fechaRegistro, 'dd/MM/yyyy')}">
+                        <!-- Cuadrícula de Datos -->
+                        <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.78rem; letter-spacing: 0.5px;">
+                            <i class="bi bi-info-circle me-1"></i> Información de la Solicitud
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 bg-light border h-100">
+                                    <small class="text-muted d-block fw-semibold mb-1"><i class="bi bi-person me-1"></i> Solicitante</small>
+                                    <span class="fw-semibold text-dark" th:text="${solicitudEncontrada.nombreSolicitante}"></span>
                                 </div>
-                                <div class="text-muted" style="font-size: 0.75rem;"
-                                    th:text="${#temporals.format(solicitudEncontrada.fechaRegistro, 'HH:mm')}"></div>
                             </div>
-                            <div class="pt-1">
-                                <p class="mb-0 fw-semibold text-dark">Registro inicial en plataforma</p>
-                                <small class="text-muted">La solicitud ha sido recibida y se encuentra pendiente de
-                                    asignación.</small>
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 bg-light border h-100">
+                                    <small class="text-muted d-block fw-semibold mb-1"><i class="bi bi-envelope me-1"></i> Correo Electrónico</small>
+                                    <span class="fw-semibold text-dark" th:text="${solicitudEncontrada.correo}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light border h-100">
+                                    <small class="text-muted d-block fw-semibold mb-1"><i class="bi bi-hash me-1"></i> Suministro</small>
+                                    <span class="fw-semibold text-dark" th:text="${solicitudEncontrada.numeroSuministro != null and !#strings.isEmpty(solicitudEncontrada.numeroSuministro) ? solicitudEncontrada.numeroSuministro : 'No especificado'}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light border h-100">
+                                    <small class="text-muted d-block fw-semibold mb-1"><i class="bi bi-tag me-1"></i> Categoría</small>
+                                    <span class="fw-semibold text-dark" th:text="${solicitudEncontrada.categoria != null ? solicitudEncontrada.categoria.nombre : 'General'}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light border h-100">
+                                    <small class="text-muted d-block fw-semibold mb-1"><i class="bi bi-building me-1"></i> Área Asignada</small>
+                                    <span class="fw-semibold text-dark" th:text="${solicitudEncontrada.areaAsignada != null ? solicitudEncontrada.areaAsignada : 'Pendiente de asignación'}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Motivo -->
+                        <h6 class="fw-bold text-uppercase text-muted mb-2" style="font-size: 0.78rem; letter-spacing: 0.5px;">
+                            <i class="bi bi-chat-left-text me-1"></i> Descripción del Caso
+                        </h6>
+                        <div class="p-3 rounded-3 bg-light border mb-4 text-dark" th:text="${solicitudEncontrada.descripcion}"></div>
+
+                        <!-- Línea de Tiempo del Historial -->
+                        <h6 class="fw-bold text-uppercase text-muted mb-3 pt-3 border-top" style="font-size: 0.78rem; letter-spacing: 0.5px;">
+                            <i class="bi bi-clock-history me-1"></i> Historial de Atención
+                        </h6>
+
+                        <div th:if="${historial != null and !#lists.isEmpty(historial)}" class="consulta-timeline">
+                            <div th:each="item : ${historial}" class="timeline-entry">
+                                <div class="timeline-dot"></div>
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                        <span class="badge bg-dark" th:text="${item.estadoNuevo}"></span>
+                                        <small class="text-muted fw-semibold">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            <span th:text="${#temporals.format(item.fechaCambio, 'dd/MM/yyyy · HH:mm')}"></span>
+                                        </small>
+                                    </div>
+                                    <p class="mb-1 fw-semibold text-dark" th:text="${item.observacion}"></p>
+                                    <small class="text-muted"><i class="bi bi-person-badge me-1"></i> Responsable: <span th:text="${item.responsable}"></span></small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Respaldo para solicitudes antiguas sin filas en historial_estado -->
+                        <div th:if="${historial == null or #lists.isEmpty(historial)}" class="consulta-timeline">
+                            <div class="timeline-entry">
+                                <div class="timeline-dot"></div>
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                        <span class="badge bg-secondary">REGISTRADA</span>
+                                        <small class="text-muted fw-semibold">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            <span th:text="${#temporals.format(solicitudEncontrada.fechaRegistro, 'dd/MM/yyyy · HH:mm')}"></span>
+                                        </small>
+                                    </div>
+                                    <p class="mb-1 fw-semibold text-dark">Registro inicial en plataforma</p>
+                                    <small class="text-muted">La solicitud ha sido recibida y se encuentra pendiente de asignación.</small>
+                                </div>
                             </div>
                         </div>
 
@@ -96,7 +226,9 @@
 
             </div>
         </div>
-    </div>
-</body>
+    </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</body>
 </html>

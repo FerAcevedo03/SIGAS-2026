@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface UsuarioDAO extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByNumeroDocumento(String numeroDocumento);
+    Optional<Usuario> findByUsernameAndPassword(String username, String password);
 }

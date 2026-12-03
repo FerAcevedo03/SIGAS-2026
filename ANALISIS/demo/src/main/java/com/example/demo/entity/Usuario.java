@@ -7,6 +7,7 @@ import lombok.Data;
 @Entity
 @Table(name = "usuario")
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idUsuario;
@@ -22,4 +23,13 @@ public class Usuario {
 
     @Column(length = 20)
     private String telefono;
+
+    @Column(length = 50, unique = true)
+    private String username;
+
+    @Column(length = 100)
+    private String password;
+
+    @Column(length = 30)
+    private String rol = "AGENTE";
 }
